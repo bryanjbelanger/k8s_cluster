@@ -1,0 +1,38 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(tofu init:*)",
+      "Bash(tofu validate:*)",
+      "Bash(tofu fmt:*)",
+      "Bash(tofu plan:*)",
+      "Bash(tofu providers:*)",
+      "Bash(tofu output:*)",
+      "Bash(tofu state list:*)",
+      "Bash(tofu state show:*)",
+      "Bash(tofu version:*)",
+      "Bash(VBoxManage list:*)",
+      "Bash(VBoxManage showvminfo:*)",
+      "Bash(VBoxManage showmediuminfo:*)",
+      "Bash(talosctl version:*)",
+      "Bash(talosctl health:*)",
+      "Bash(talosctl get:*)",
+      "Bash(talosctl dmesg:*)",
+      "Bash(kubectl get:*)",
+      "Bash(kubectl describe:*)",
+      "Bash(kubectl cluster-info:*)",
+      "Bash(curl -s https://registry.opentofu.org/:*)",
+      "Bash(curl -sL https://api.github.com/repos/:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git tag:*)",
+      "Bash(bash -n:*)",
+      "Bash(shellcheck:*)",
+      "Bash(nc -z:*)",
+      "Bash(ping -c:*)",
+      "Bash(arp -an:*)",
+      "Bash(ifconfig:*)"
+    ]
+  }
+}
