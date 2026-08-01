@@ -19,12 +19,13 @@ locals {
   #
   # `virtualbox_network` creates the host-only network, but VirtualBox does not
   # attach a DHCP server to one automatically — that is added separately in
-  # network.tf, bound to the network's *internal* name, which VirtualBox derives
-  # as "hostonly-<name>".
+  # network.tf, bound to the network's *internal* name. That name is
+  # backend-specific ("hostonly-<name>" on macOS, "HostInterfaceNetworking-
+  # vboxnetN" on Linux/Windows), so it comes from the provider's computed
+  # `dhcp_network_name` attribute rather than being derived here.
   # ---------------------------------------------------------------------------
-  netmask           = cidrnetmask(var.network_cidr)
-  network_prefix    = split("/", var.network_cidr)[1]
-  vbox_network_name = "hostonly-${var.network_name}"
+  netmask        = cidrnetmask(var.network_cidr)
+  network_prefix = split("/", var.network_cidr)[1]
 
   # VirtualBox hands the host the host-only network's lower bound, so the
   # network starts at the host address and the DHCP pool begins after it.
