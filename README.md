@@ -74,10 +74,12 @@ every node would advertise the same address. And the host-only DHCP server
 suppresses options 3 and 6 ([network.tf](network.tf)) so it cannot install a
 competing default route or an unusable nameserver.
 
-**Static addressing.** VirtualBox does not attach a DHCP server to a host-only
-network automatically — creating one leaves `VBoxManage list dhcpservers` empty,
-so nothing hands out addresses. [network.tf](network.tf) adds one explicitly,
-bound to the network's internal name (`hostonly-<name>`).
+**Static addressing.** VirtualBox does not attach a usable DHCP server to a
+host-only network automatically, so nothing would hand out addresses.
+[network.tf](network.tf) adds one explicitly, bound to the network's internal
+name — which differs per host OS (`hostonly-<name>` on macOS,
+`HostInterfaceNetworking-vboxnetN` on Linux/Windows), so it comes from the
+provider's computed `dhcp_network_name` attribute.
 
 That DHCP server exists *only* to get nodes onto the network in maintenance
 mode. It is not what gives them their addresses, because **VirtualBox's

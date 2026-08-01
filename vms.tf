@@ -21,9 +21,13 @@ resource "virtualbox_vm" "node" {
   # Adapter order is load-bearing. NIC1 becomes enp0s3 and carries the node's
   # static address; NIC2 becomes enp0s8 and supplies the only default route,
   # which the host-only segment cannot.
+  #
+  # The attachment type and network identifier differ per host OS (hostonlynet
+  # + network name on macOS, hostonly + vboxnetN interface on Linux/Windows),
+  # so both come from the network resource's computed attributes.
   network_adapter {
-    type         = "hostonlynet"
-    network_name = virtualbox_network.talos.name
+    type         = virtualbox_network.talos.adapter_type
+    network_name = virtualbox_network.talos.adapter_network
     nic_type     = "virtio"
   }
 

@@ -7,7 +7,7 @@ terraform {
     # rather than `terraform` is what resolves this to the current version.
     virtualbox = {
       source  = "bryanjbelanger/virtualbox"
-      version = "~> 2.1"
+      version = "~> 2.3" # cross-platform host-only networking (adapter_type, dhcp_network_name)
     }
 
     talos = {

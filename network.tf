@@ -1,9 +1,9 @@
 # Cluster network.
 #
 # Each node gets two adapters:
-#   NIC1  hostonlynet — stable node address; carries the Talos API (50000), the
-#                       Kubernetes API (6443), etcd, and pod traffic
-#   NIC2  NAT         — default route and DNS, so nodes can pull images
+#   NIC1  host-only — stable node address; carries the Talos API (50000), the
+#                     Kubernetes API (6443), etcd, and pod traffic
+#   NIC2  NAT       — default route and DNS, so nodes can pull images
 #
 # The host-only segment has no route off-host, which is exactly why NIC2 exists.
 
@@ -59,10 +59,13 @@ resource "virtualbox_network" "talos" {
   }
 }
 
-# VirtualBox does not attach a DHCP server to a host-only network automatically —
-# creating the network leaves `VBoxManage list dhcpservers` empty, so nothing would
-# hand out addresses. One has to be added explicitly, bound to the network's
-# *internal* name, which VirtualBox derives as "hostonly-<name>".
+# VirtualBox does not attach a usable DHCP server to a host-only network
+# automatically — on macOS creating the network leaves `VBoxManage list
+# dhcpservers` empty, and on Linux the provider scrubs the stale stock server
+# VirtualBox pairs with vboxnet interfaces. One has to be added explicitly,
+# bound to the network's *internal* name, which the provider exposes as
+# `dhcp_network_name` ("hostonly-<name>" on macOS,
+# "HostInterfaceNetworking-vboxnetN" on Linux/Windows).
 #
 # This server exists only to get nodes onto the network in maintenance mode.
 # Their permanent addresses come from their machine config, because VirtualBox
@@ -70,7 +73,7 @@ resource "virtualbox_network" "talos" {
 # macOS vmnet backend — nodes receive pool addresses in boot order regardless.
 resource "null_resource" "dhcp_server" {
   triggers = {
-    network   = local.vbox_network_name
+    network   = virtualbox_network.talos.dhcp_network_name
     server_ip = local.dhcp_server_ip
     netmask   = local.netmask
     lower_ip  = local.dhcp_lower_ip
@@ -87,14 +90,14 @@ resource "null_resource" "dhcp_server" {
       # `dhcpserver add` fails when one already exists for this network and
       # `modify` fails when it does not, so try add and fall back to modify.
       if ! VBoxManage dhcpserver add \
-            --network='${local.vbox_network_name}' \
+            --network='${self.triggers.network}' \
             --server-ip='${local.dhcp_server_ip}' \
             --netmask='${local.netmask}' \
             --lower-ip='${local.dhcp_lower_ip}' \
             --upper-ip='${local.dhcp_upper_ip}' \
             --enable 2>/dev/null; then
         VBoxManage dhcpserver modify \
-          --network='${local.vbox_network_name}' \
+          --network='${self.triggers.network}' \
           --server-ip='${local.dhcp_server_ip}' \
           --netmask='${local.netmask}' \
           --lower-ip='${local.dhcp_lower_ip}' \
@@ -106,12 +109,12 @@ resource "null_resource" "dhcp_server" {
       # NIC2's NAT. Suppress DHCP options 3 (router) and 6 (DNS) so this server
       # cannot install a competing default route or an unusable nameserver.
       VBoxManage dhcpserver modify \
-        --network='${local.vbox_network_name}' \
+        --network='${self.triggers.network}' \
         --global \
         --suppress-opt=3 \
         --suppress-opt=6
 
-      echo "==> DHCP server ready on ${local.vbox_network_name}"
+      echo "==> DHCP server ready on ${self.triggers.network}"
     EOT
   }
 
