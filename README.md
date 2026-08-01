@@ -24,6 +24,11 @@ Default topology is 1 control plane + 2 workers at Talos'
 | VirtualBox 7.x | With VT-x/AMD-V enabled. `VBoxManage` must be on `PATH`. |
 | `talosctl`, `kubectl` | Only for interacting with the cluster afterwards. |
 
+[bin/install-tofu-virtualbox.sh](bin/install-tofu-virtualbox.sh) installs both
+OpenTofu and VirtualBox on Debian/Ubuntu-family Linux from their vendors' apt
+repositories; [bin/install-tofu-virtualbox.bat](bin/install-tofu-virtualbox.bat)
+does the same on Windows 11 via winget.
+
 Roughly 8 vCPU and 8 GB RAM are committed while the cluster runs. Disks are
 sparse, so the 100 GiB nodes cost a few GB each in practice.
 
